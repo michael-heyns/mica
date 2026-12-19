@@ -1,0 +1,14 @@
+// Starter list of C library functions callable from Mica.
+// Pass this file to mica together with your sources (later it will be loaded
+// automatically from the compiler's home folder).
+//   extern "header.h" return_type name(parameters);
+
+extern "stdio.h"  int    printf(const char* fmt, ...);
+extern "stdio.h"  int    puts(const char* s);
+extern "stdlib.h" void*  malloc(uint32 size);
+extern "stdlib.h" void   free(void* p);
+extern "stdlib.h" int    abs(int x);
+extern "string.h" uint32 strlen(const char* s);
+extern "string.h" int    strcmp(const char* a, const char* b);
+extern "string.h" void*  memcpy(void* dst, const void* src, uint32 n);
+extern "string.h" void*  memset(void* dst, int value, uint32 n);

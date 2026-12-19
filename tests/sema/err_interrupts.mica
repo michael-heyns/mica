@@ -1,0 +1,35 @@
+uint32 shared;                                   // not volatile
+uint32 counts[4];
+volatile uint32 fine;
+
+class Stats { int n; void Add() { n++; } }
+Stats stats;
+
+class Node { int v; Node() { v = 0; } }
+
+void Helper()
+{
+    shared = 5;                                  // ERROR: so it must be 'volatile'
+    Node* n = new Node();                        // ERROR: 'new' cannot be used in code that runs in interrupt handler 'A_Handler'
+    delete n;                                    // ERROR: 'delete' cannot be used in code that runs in interrupt handler 'A_Handler'
+    fine = 1;
+}
+
+interrupt void A_Handler()
+{
+    counts[1] = 2;                               // ERROR: 'counts' is modified in code that runs in interrupt handler 'A_Handler'
+    Helper();
+    shared++;                                    // ERROR: 'shared' is modified in code that runs in interrupt handler
+    stats.Add();
+}
+
+private interrupt void B_Handler() { }           // ERROR: cannot be 'private'
+interrupt int C_Handler() { return 1; }          // ERROR: must return void
+interrupt void D_Handler(int x) { }              // ERROR: takes no parameters
+
+int main()
+{
+    A_Handler();                                 // ERROR: is an interrupt handler
+    shared = 1;
+    return 0;
+}

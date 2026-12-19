@@ -1,0 +1,6 @@
+class Shared
+{
+    int v;
+    Shared(int x) { v = x; }
+    int Value() { return v; }
+}

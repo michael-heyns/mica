@@ -1,0 +1,22 @@
+unit tests\sema\ok_multi\app.mica
+  public function int main()
+    block
+      var Counter c object()
+      expr (call (. c:Counter Add):function (call Twice:function 4:int32):int):void
+      expr (call printf:function "%d\n":const char* (call (. c:Counter Get):function):int):int
+      return 0:int32
+unit tests\sema\ok_multi\lib.mica
+  public class Counter
+    private field int count
+    public ctor Counter()
+      block
+        expr (= count:int 0:int32):int
+    public method void Add(int n)
+      block
+        expr (+= count:int n:int):int
+    public method int Get()
+      block
+        return count:int
+  public function int Twice(int n)
+    block
+      return (* n:int 2:int32):int32

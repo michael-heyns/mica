@@ -1,0 +1,29 @@
+class WithCtor { volatile uint32 r; WithCtor() { } }
+class Plain { uint32 a; }
+class Inner { volatile uint32 r; }
+class Outer { Inner i; volatile uint32 x; }
+class Hides { int A; }                           // ERROR: placed at a fixed address
+
+int addr = 5;
+
+volatile uint32 A at 0x1000;
+uint32 B at 0x1004;                              // ERROR: its type must be 'volatile'
+volatile uint32 D at addr;                       // ERROR: must be a constant integer
+volatile uint32 E at 0x2000 = 5;                 // ERROR: cannot have an initialiser
+WithCtor F at 0x3000;                            // ERROR: has a constructor or destructor
+Plain G at 0x4000;                               // ERROR: field 'a' of 'Plain' must be 'volatile'
+Outer H at 0x5000;                               // ERROR: embeds the object 'i'
+volatile uint32 I at -4;                         // ERROR: cannot be negative
+
+int f(int A) { return A; }                       // ERROR: cannot be reused for a local variable
+
+int main()
+{
+    int n = 5;
+    volatile uint32* p = (volatile uint32*)n;    // ERROR: only allowed for a constant address
+    uint32* q = p;                               // ERROR: this would discard 'volatile'
+    uint32* r = (uint32*)p;                      // ERROR: a cast must not remove 'volatile'
+    uint32 addr2 = (uint32)p;                    // ERROR: only allowed for a constant address
+    int local = 3;
+    return 0;
+}

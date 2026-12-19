@@ -1,0 +1,48 @@
+// Shared variables, accessed safely: single word-sized reads/writes are fine anywhere; read-modify-write
+// and wide accesses go inside 'critical'.
+volatile uint32 ticks;
+volatile uint64 total;                           // 8 bytes: wider than the 4-byte default atomic_size
+volatile bool pending;
+volatile uint8 flags[4];
+volatile uint32 only_main;
+
+interrupt void Timer_Handler()
+{
+    ticks++;
+    total += 1;
+    pending = true;
+    flags[0]++;
+}
+
+uint32 ReadTicks()
+{
+    critical
+    {
+        return ticks;
+    }
+}
+
+int main()
+{
+    uint64 snap = 0;
+    critical
+    {
+        ticks++;
+        snap = total;
+    }
+    critical
+    {
+        critical
+        {
+            flags[1]++;
+        }
+    }
+    while (!pending)
+    {
+    }
+    pending = false;
+    uint32 t = ticks;
+    only_main++;
+    int critical = 3;
+    return (int)(snap + t + ReadTicks()) + critical;
+}

@@ -1,0 +1,6 @@
+// With the default std.externs, strlen returns uint32, which needs a cast to become an int.
+int main()
+{
+    int n = strlen("hello");                    // ERROR: cannot convert 'uint32' to 'int'
+    return n;
+}

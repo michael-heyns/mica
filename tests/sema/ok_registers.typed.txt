@@ -1,0 +1,29 @@
+unit tests\sema\ok_registers.mica
+  public class Uart
+    public field volatile uint32 status
+    public field volatile uint32 data
+    public method void Send(uint8 b)
+      block
+        while (== (& status:volatile uint32 1:int32):uint32 0:int32):bool
+          block
+        expr (= data:volatile uint32 b:uint8):volatile uint32
+    public method uint32 Last()
+      block
+        return data:volatile uint32
+  public global volatile uint32 GPIOA_ODR at 0x40020014:int32
+  public global const volatile uint32 GPIOA_IDR at 0x40020010:int32
+  public global volatile uint32 TIMERS[4:int32] at 0x40000000:int32
+  public global Uart UART1 at 0x40011000:int32 object()
+  private global volatile uint8 SECRET at 0x50000000:int32
+  public function int main()
+    block
+      expr (|= GPIOA_ODR:volatile uint32 (<< 1:int32 5:int32):int32):volatile uint32
+      expr (&= GPIOA_ODR:volatile uint32 (~ (<< 1:int32 5:int32):int32):int32):volatile uint32
+      var uint32 in = GPIOA_IDR:const volatile uint32
+      expr (= (index TIMERS:volatile uint32* 2:int32):volatile uint32 in:uint32):volatile uint32
+      expr (call (. UART1:Uart Send):function 'x':uint8):void
+      var volatile uint32* p = (cast volatile uint32* 0x40020000:int32):volatile uint32*
+      expr (= (* p:volatile uint32*):volatile uint32 1:int32):volatile uint32
+      var const volatile uint32* ro = (& GPIOA_IDR:const volatile uint32):const volatile uint32*
+      expr (= SECRET:volatile uint8 7:int32):volatile uint8
+      return (cast int (+ (* ro:const volatile uint32*):const volatile uint32 (call (. UART1:Uart Last):function):uint32):uint32):int

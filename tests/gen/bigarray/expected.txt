@@ -1,0 +1,7 @@
+sizeof: samples=400 mid=100 table=300 scale=800
+globals: 597 4 9 3
+sum(4)=14
+live after sum(4): 2
+sum(60)=114
+live after sum(60): 2
+live heap blocks at exit: 0

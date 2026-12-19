@@ -1,0 +1,80 @@
+/* ==========================================================================
+   Mica grammar showcase - file 2 of 3: C functions, registers, interrupts.
+   ========================================================================== */
+
+// ---- extern_decl, in every form --------------------------------------------------------
+
+extern "stdio.h" int snprintf(char* buf, uint32 size, const char* fmt, ...);   // header, named parameters, then '...'
+extern int abs(int);                                  // no header string, an unnamed parameter (mlib.h already includes stdlib.h)
+extern "string.h" int strncmp(const char a[], const char* b, uint32 n);        // an array_suffix on a parameter
+extern "showcase.h" int sum_args(...);                // '...' alone: any arguments
+extern "showcase.h" uint32 slow_hash(const char* text) stack 128;              // 'stack N': this C function uses about 128 bytes
+extern "showcase.h" void fire_pulse();                // no parameters
+extern "showcase.h" void fire_spare();
+
+// ---- registers: global_var_decl, second form ('at') -------------------------------------
+
+class Gpio                                            // a peripheral block laid over the hardware: no constructor or
+{                                                     // destructor, and every field is volatile
+    volatile uint32 moder;
+    volatile uint32 odr;
+
+    void Set(uint32 mask) { odr |= mask; }
+    void Clear(uint32 mask) { odr &= ~mask; }
+    uint32 Read() { return odr; }
+}
+
+volatile uint32 TICKS_REG at 0x40001000;              // a register at a fixed address
+volatile const uint32 STATUS at 0x40001004;           // 'const' and 'volatile' in either order
+volatile uint16 LEDS[2] at 0x40002000;                // a block of registers: array_suffix before 'at'
+Gpio GPIOA at 0x40020000;                             // a peripheral object at an address
+private volatile uint8 PRIV at 0x40003000;            // a private register: only this file can use it
+
+// ---- interrupt handlers and critical sections --------------------------------------------
+
+volatile uint32 pulse_count;                          // modified by an interrupt handler, so it must be volatile
+volatile bool pulse_flag;
+volatile uint8 history[4];
+
+interrupt void Pulse_Handler()                        // function_decl with 'interrupt'
+{
+    pulse_count++;
+    pulse_flag = true;
+    history[pulse_count & 3] = (uint8)pulse_count;
+}
+
+interrupt void Spare_Handler()                 // function_decl with 'interrupt' (a second one)
+{
+    TICKS_REG = TICKS_REG + 1;
+}
+
+uint32 TakePulses()
+{
+    critical                                          // critical_stmt: interrupts are off inside
+    {
+        uint32 n = pulse_count;
+        pulse_count = 0;
+        return n;                                     // 'return' inside 'critical' restores the interrupt state first
+    }
+}
+
+private int TouchPrivate()                            // private function: static in the C
+{
+    PRIV = 7;
+    return PRIV + 1;
+}
+
+int ReadHardware()
+{
+    GPIOA.moder = 1;                                  // a field of a peripheral object
+    GPIOA.Set(1 << 3);
+    GPIOA.Set(1 << 1);
+    GPIOA.Clear(1 << 1);
+    LEDS[0] = 0xAA;                                   // an element of a register block
+    LEDS[1] = 0x55;
+    TICKS_REG = 10;
+    fire_spare();                                     // the (pretend) hardware raises the interrupt
+    uint32 st = STATUS;
+    uint32 sum = GPIOA.Read() + (uint32)LEDS[0] + (uint32)LEDS[1] + TICKS_REG + st;
+    return (int)sum + TouchPrivate();
+}

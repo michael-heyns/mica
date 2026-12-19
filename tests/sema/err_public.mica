@@ -1,0 +1,13 @@
+public class A                                   // ERROR: there is no 'public' in Mica
+{
+}
+
+class B
+{
+    public int x;                                // ERROR: there is no 'public' in Mica
+}
+
+public int F()                                   // ERROR: there is no 'public' in Mica
+{
+    return 1;
+}

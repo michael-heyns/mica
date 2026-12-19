@@ -1,0 +1,27 @@
+// Local data bigger than stack_object_limit would be allocated from the heap, which an interrupt must not do.
+class Big { int data[100]; }
+
+void Helper()
+{
+    int tmp[200];                                // ERROR: allocated from the heap, which is not allowed in code that runs in interrupt handler 'H'
+    tmp[0] = 1;
+}
+
+void NotCalledByAnInterrupt()
+{
+    Big fine;
+    int also_fine[200];
+    also_fine[0] = 1;
+}
+
+interrupt void H()
+{
+    Big b;                                       // ERROR: allocated from the heap, which is not allowed in code that runs in interrupt handler 'H'
+    Helper();
+}
+
+int main()
+{
+    NotCalledByAnInterrupt();
+    return 0;
+}

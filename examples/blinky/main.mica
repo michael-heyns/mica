@@ -1,0 +1,41 @@
+// Blinky: toggles an LED every 3 timer ticks.
+// The register address is a made-up one, in the style of a typical microcontroller.
+
+volatile uint32 GPIOA_ODR at 0x40020014;      // output data register: bit 5 drives the LED
+volatile uint32 ticks;                        // counted by the timer interrupt
+
+interrupt void SysTick_Handler()
+{
+    ticks++;
+}
+
+uint32 Ticks()
+{
+    return ticks;                             // reading a word-sized value is atomic
+}
+
+void Advance(uint32 n)
+{
+    critical                                  // 'ticks += n' reads and writes: an interrupt must not slip in
+    {
+        ticks += n;
+    }
+}
+
+int main()
+{
+    uint32 last = 0;
+    for (int blinks = 0; blinks < 4; blinks++)
+    {
+        while (Ticks() - last < 3)
+        {
+            wait_for_interrupt();             // on the real chip: sleep until the next interrupt
+        }
+        last = Ticks();
+        GPIOA_ODR ^= 1 << 5;                  // toggle the LED
+        printf("tick %d: LED is %s\n", (int)last, (GPIOA_ODR & (1 << 5)) != 0 ? "on" : "off");
+    }
+    Advance(100);
+    printf("after Advance: %d\n", (int)Ticks());
+    return 0;
+}

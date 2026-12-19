@@ -1,0 +1,30 @@
+int Leaf(int a)
+{
+    int x = a * 2;
+    return x;
+}
+
+int Mid(int n)
+{
+    uint8 buf[20];
+    for (int i = 0; i < 20; i++)
+    {
+        buf[i] = (uint8)(i + n);
+    }
+    return Leaf(buf[3]);
+}
+
+volatile uint32 ticks;
+
+interrupt void Tick()
+{
+    uint32 t = ticks;
+    ticks = t + (uint32)Leaf(1);
+}
+
+int main()                                      // ERROR: estimated worst-case stack use is 128 bytes (main 76 + 1 interrupt handler 52), over stack_size = 100
+{
+    int r = Mid(3);
+    printf("%d\n", r);
+    return 0;
+}

@@ -1,0 +1,6 @@
+// Used by the MICA_CONFIG tests in run-tests.ps1: my_custom() is declared only in a temporary config folder.
+int main()
+{
+    printf("%d\n", my_custom(4));
+    return 0;
+}

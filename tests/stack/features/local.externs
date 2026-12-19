@@ -1,0 +1,2 @@
+// this C function is known to use 200 bytes of stack
+extern "slow.h" void slow_call() stack 200;

@@ -1,0 +1,26 @@
+ctor default
+ctor default
+Pair ctor
+sum=7 reveal=42
+ctor 7
+ctor 9
+dtor 9
+ctor 1
+Early end
+dtor 1
+ctor 100
+dtor 100
+ctor 101
+dtor 101
+ctor 102
+dtor 102
+ctor 103
+dtor 103
+loop=40
+dtor 7
+one few many
+sq=25 tw=12 cnt=100
+flag=1 f=3
+Pair dtor
+dtor 4
+dtor 3

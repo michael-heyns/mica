@@ -1,0 +1,33 @@
+int main()
+{
+    int8 small = 300;                           // ERROR: cannot convert 'int32' to 'int8'
+    uint8 neg = -1;                             // ERROR: cannot convert 'int32' to 'uint8'
+    int n = 5;
+    int16 sm = n;                               // ERROR: it may lose data
+    uint32 u = 10;
+    int s = u;                                  // ERROR: the sign could change the value
+    float f = 1.5;
+    int t = f;                                  // ERROR: the fraction would be lost
+    bool flag = n;                              // ERROR: bool and numbers are not interchangeable
+    int m = true;                               // ERROR: bool and numbers are not interchangeable
+    char* str = "abc";                          // ERROR: discard 'const'
+    int* p = null;
+    int q = null;                               // ERROR: 'null' can only be used with pointers
+    int mixed = n + u;                          // ERROR: mixing signed 'int32' and unsigned 'uint32'
+    if (n < u) { n = 0; }                       // ERROR: mixing signed
+    if (n = 5) { n = 1; }                       // ERROR: assignment is used as a condition
+    n + 1;                                      // ERROR: this expression has no effect
+    const int k = 3;
+    k = 4;                                      // ERROR: cannot assign to a const variable
+    const int z;                                // ERROR: 'z' is const and needs an initialiser
+    int arr[3];
+    arr = null;                                 // ERROR: cannot assign to an array
+    int len[n];                                 // ERROR: must be a constant integer
+    int zero[0];                                // ERROR: must be greater than zero
+    int bad[2] = { 1, 2, 3 };                   // ERROR: too many initialisers
+    uint8 ok1 = 200;
+    uint8 ok2 = 'a';
+    int8 ok3 = -128;
+    uint32 ok4 = 0xFFFFFFFF;
+    return 1 / 0;                               // ERROR: division by zero
+}

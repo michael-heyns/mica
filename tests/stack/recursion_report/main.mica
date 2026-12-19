@@ -1,0 +1,18 @@
+int A(int n)
+{
+    if (n == 0)
+    {
+        return 0;
+    }
+    return B(n - 1);
+}
+
+int B(int n)
+{
+    return A(n);
+}
+
+int main()
+{
+    return A(3);
+}

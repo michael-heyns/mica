@@ -1,0 +1,270 @@
+(* ======================================================================
+   Project Mica - Grammar v0 (DRAFT 2, 2026-12-18)
+   Notation:  =  definition     |  alternative    ,  sequence (implicit)
+              [ ] optional      { } zero or more   ( ) grouping
+              'x' literal text  (* *) comment
+   Items marked  (* ?Qn *)  are open questions, listed at the end.
+   ====================================================================== *)
+
+
+(* ---------- Program structure ------------------------------------- *)
+(* All files share one namespace; a program is the union of all files.  *)
+
+file          = { top_item } ;
+
+top_item      = class_decl
+              | function_decl          (* free function, e.g. main *)
+              | global_var_decl
+              | extern_decl ;          (* normally lives in a config file *)
+
+(* Declares a C function the compiler may call. 'header' names the C header
+   that the generated code must #include.  Read from the extern files in the
+   compiler's home folder and the project folder (see DESIGN.md).          *)
+extern_decl   = 'extern' [ STRING_LITERAL ] return_type IDENT
+                '(' [ extern_params ] ')' [ 'stack' INT_LITERAL ] ';' ;
+                (* 'stack N' (only a keyword here): the C function uses about N bytes of
+                   stack. Used by the stack-usage estimate; the default is extern_stack
+                   in mica.cfg. *)
+
+extern_params = extern_param { ',' extern_param } [ ',' '...' ]
+              | '...' ;                (* variadic, e.g. printf *)
+
+extern_param  = type [ IDENT ] [ array_suffix ] ;   (* name is optional *)
+
+(* Parsing note: at file level 'Vec origin();' is an object declaration when
+   the ')' is followed by ';', and a function definition when followed by '{'. *)
+
+
+(* ---------- Classes ----------------------------------------------- *)
+
+class_decl    = [ 'private' ] 'class' IDENT '{' { member } '}' ;
+                (* a 'private' class is visible only within its own file *)
+
+(* Everything is public; there is no 'public' keyword (it is reserved, and
+   using it is an error). 'private' on a member means "only inside this
+   class"; on a class, global function or global variable "only inside this
+   file". *)
+
+member        = field_decl
+              | method_decl
+              | constructor_decl
+              | destructor_decl ;
+
+field_decl    = [ 'private' ] type IDENT [ array_suffix ] ';' ;
+                (* no field initialisers: fields are set in the constructor *)
+
+method_decl   = [ 'private' ] return_type IDENT '(' [ params ] ')' block ;
+
+constructor_decl = [ 'private' ] IDENT '(' [ params ] ')' block ;
+                   (* IDENT must equal the class name *)
+
+destructor_decl  = [ 'private' ] '~' IDENT '(' ')' block ;
+                   (* IDENT must equal the class name; no parameters *)
+
+
+(* ---------- Free functions and globals ---------------------------- *)
+
+function_decl = [ 'private' ] [ 'interrupt' ] return_type IDENT '(' [ params ] ')' block ;
+                (* 'interrupt' marks a handler that the hardware calls. Like 'at', it is only a
+                   keyword in this position, so it can still be used as a name. Rules (checked by
+                   the compiler): returns void, no parameters, not private, a free function (not a
+                   method), never called from code. Everything it can reach through calls must not
+                   use 'new'/'delete' or a heap-allocated big local, and must declare 'volatile' every
+                   global variable it modifies. *)
+
+global_var_decl = [ 'private' ] var_decl
+                | [ 'private' ] type IDENT [ array_suffix ] 'at' conditional ';' ;
+                (* The second form places a register or a peripheral block at a fixed
+                   address: 'volatile uint32 GPIOA_ODR at 0x40020014;'  or
+                   'Uart UART1 at 0x40011000;'.  'at' is only a keyword in this position.
+                   Nothing is stored or constructed: the C gets a macro for the access.
+                   Rules (checked by the compiler): the address is a constant integer; no
+                   initialiser; the type is volatile (for an object: every field is volatile,
+                   and its class has no constructor, destructor or embedded objects). *)
+
+
+(* ---------- Parameters and types ---------------------------------- *)
+
+params        = param { ',' param } ;
+
+param         = type IDENT [ array_suffix ] ;
+              (* 'char* argv[]' is a pointer type with an array suffix *)
+
+return_type   = type ;
+
+type          = { 'const' | 'volatile' } base_type { '*' } ;
+                (* 'volatile' (hardware registers): never cached by the C compiler;
+                   like 'const' it belongs to the base type, so 'volatile uint32*' is a
+                   pointer to a volatile uint32. A cast or assignment may not drop it. *)
+
+base_type     = 'void'                 (* only as a return type or pointee *)
+              | 'bool' | 'float'
+              | 'char' | 'int'
+              | 'int8'  | 'uint8'  | 'int16' | 'uint16'
+              | 'int32' | 'uint32' | 'int64' | 'uint64'
+              | IDENT ;                (* a class name *)
+
+array_suffix  = '[' [ expr ] ']' ;     (* size optional only for parameters *)
+
+
+(* ---------- Statements -------------------------------------------- *)
+
+block         = '{' { statement } '}' ;
+
+statement     = block
+              | var_decl
+              | if_stmt
+              | while_stmt
+              | do_stmt
+              | for_stmt
+              | switch_stmt
+              | critical_stmt
+              | return_stmt
+              | 'break' ';'
+              | 'continue' ';'
+              | delete_stmt
+              | expr_stmt
+              | ';' ;
+
+(* Variable / object declarations.
+   'int x = 5;'        plain variable
+   'MyClass a();'      object, constructor called with no arguments
+   'MyClass a(5, 6);'  object, constructor called with arguments
+   'MyClass a;'        same as 'MyClass a();'                            *)
+var_decl      = type IDENT [ array_suffix ] [ '=' initializer ] ';'
+              | IDENT IDENT '(' [ args ] ')' ';'      (* object with ctor args *)
+              ;
+              (* The compiler first collects all class names from all files,
+                 so it can tell 'MyClass a(5);' from an expression. *)
+
+initializer   = expr
+              | '{' [ expr { ',' expr } ] '}' ;        (* array initializer *)
+
+if_stmt       = 'if' '(' expr ')' statement [ 'else' statement ] ;
+
+(* switch (C#-style rules, checked by the compiler, not the grammar):
+   - the value and every 'case' value must be an integer or char; 'case'
+     values must be constants and must not repeat
+   - a non-empty section must end in 'break', 'return' or 'continue'
+     (no accidental fall-through); stacked labels are fine
+   - 'break' leaves the switch; 'continue' belongs to an enclosing loop *)
+switch_stmt   = 'switch' '(' expr ')' '{' { switch_section } '}' ;
+switch_section = switch_label { switch_label } { statement } ;
+switch_label  = 'case' expr ':' | 'default' ':' ;
+
+(* critical { ... } switches interrupts off for the block and restores the previous
+   state on every way out (end, return, break, continue). 'critical' is only a keyword
+   before '{', so it can still be used as a name. Inside it, accesses to variables that an
+   interrupt handler modifies are protected; outside it, a read-modify-write (x++, x += 1,
+   x = x + 1) of such a variable, or any access wider than atomic_size, is an error. *)
+critical_stmt = 'critical' block ;
+
+while_stmt    = 'while' '(' expr ')' statement ;
+
+do_stmt       = 'do' statement 'while' '(' expr ')' ';' ;
+
+for_stmt      = 'for' '(' ( var_decl | [ expr ] ';' )
+                          [ expr ] ';'
+                          [ expr ] ')' statement ;
+
+return_stmt   = 'return' [ expr ] ';' ;
+
+delete_stmt   = 'delete' expr ';' ;
+
+expr_stmt     = expr ';' ;
+
+
+(* ---------- Expressions (C precedence, lowest to highest) --------- *)
+
+expr          = assignment ;
+
+assignment    = conditional
+              | unary assign_op assignment ;
+
+assign_op     = '=' | '+=' | '-=' | '*=' | '/=' | '%='
+              | '&=' | '|=' | '^=' | '<<=' | '>>=' ;
+
+conditional   = logical_or [ '?' expr ':' conditional ] ;
+
+logical_or    = logical_and { '||' logical_and } ;
+logical_and   = bit_or      { '&&' bit_or } ;
+bit_or        = bit_xor     { '|'  bit_xor } ;
+bit_xor       = bit_and     { '^'  bit_and } ;
+bit_and       = equality    { '&'  equality } ;
+equality      = relational  { ( '==' | '!=' ) relational } ;
+relational    = shift       { ( '<' | '>' | '<=' | '>=' ) shift } ;
+shift         = additive    { ( '<<' | '>>' ) additive } ;
+additive      = multiplicative { ( '+' | '-' ) multiplicative } ;
+multiplicative = unary      { ( '*' | '/' | '%' ) unary } ;
+
+unary         = postfix
+              | ( '+' | '-' | '!' | '~' | '++' | '--' ) unary
+              | '&' unary                       (* address-of *)
+              | '*' unary                       (* dereference *)
+              | 'sizeof' '(' ( type | expr ) ')'
+              | '(' type ')' unary ;            (* cast: restricted, see below *)
+              (* Cast rules (checked by the compiler, not the grammar):
+                 - widening numeric conversions are implicit and need no cast
+                 - narrowing or sign-changing conversions are an ERROR unless
+                   an explicit cast is written
+                 - pointer casts are an ERROR, except to/from 'void*'
+                 - a CONSTANT integer may be cast to a pointer (a hardware address):
+                   (volatile uint32*)0x40020014 ; a variable may not, nor may a pointer
+                   be cast to a number
+                 - casting away 'const' is an ERROR                         *)
+
+postfix       = primary
+                { '[' expr ']'                  (* index *)
+                | '(' [ args ] ')'              (* call *)
+                | '.' IDENT                     (* member; compiler emits . or -> *)
+                | '++' | '--' } ;
+
+primary       = IDENT
+              | 'this'
+              | 'null' | 'true' | 'false'
+              | INT_LITERAL
+              | FLOAT_LITERAL
+              | CHAR_LITERAL
+              | STRING_LITERAL
+              | '(' expr ')'
+              | new_expr ;
+
+new_expr      = 'new' IDENT '(' [ args ] ')' ;  (* heap object: a pointer *)
+
+args          = expr { ',' expr } ;
+
+
+(* ---------- Lexical elements -------------------------------------- *)
+
+IDENT         = ( letter | '_' ) { letter | digit | '_' } ;   (* not a keyword *)
+
+INT_LITERAL   = digit { digit }
+              | '0x' hexdigit { hexdigit }
+              | '0b' ( '0' | '1' ) { '0' | '1' } ;
+
+FLOAT_LITERAL = digit { digit } '.' digit { digit } [ exponent ]
+              | digit { digit } exponent ;
+exponent      = ( 'e' | 'E' ) [ '+' | '-' ] digit { digit } ;
+
+CHAR_LITERAL  = "'" ( char_any | escape ) "'" ;
+STRING_LITERAL = '"' { char_any | escape } '"' ;
+escape        = '\' ( 'n' | 'r' | 't' | '0' | '\' | "'" | '"'
+                    | 'x' hexdigit hexdigit ) ;
+
+COMMENT       = '//' { any_but_newline } newline
+              | '/*' { any } '*/' ;                           (* skipped *)
+
+keywords      = 'class' 'public'(*reserved but unused*) 'private' 'void' 'char' 'int'
+                'int8' 'uint8' 'int16' 'uint16' 'int32' 'uint32'
+                'int64' 'uint64' 'if' 'else' 'while' 'do' 'for'
+                'return' 'break' 'continue' 'new' 'delete'
+                'this' 'null' 'sizeof' 'bool' 'float' 'true' 'false'
+                'const' 'extern' 'switch' 'case' 'default' 'volatile' ;
+
+
+(* ======================================================================
+   OPEN QUESTIONS (draft 2)
+   - 'float' size: planned to be set by a config option (default C 'float';
+     can be mapped to 'double').  No separate 'double' type in v0.
+   - 'bool' in generated C: <stdbool.h> 'bool', or uint8 - config option.
+   ====================================================================== *)

@@ -1,0 +1,6 @@
+int main()
+{
+    int v = atoi("42") + 1;
+    printf("v=%d\n", v);
+    return 0;
+}

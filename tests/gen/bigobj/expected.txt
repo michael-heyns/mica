@@ -1,0 +1,41 @@
+Small ctor 5
+Big ctor 6
+Small ctor 4
+Small ctor 1
+Big ctor 2
+Mid ctor 3
+main start 1 1
+Small ctor 2
+Big ctor 20
+Big ctor 0
+loop 0 sum=4950
+Big dtor 0
+Big ctor 1
+Big dtor 1
+Big ctor 2
+Big dtor 2
+Big dtor 20
+Small dtor 2
+work(2)=2
+Small ctor 7
+Big ctor 70
+Big dtor 70
+Small dtor 7
+work(7)=11950
+Big ctor default
+Holder ctor
+holder sum=100 tag=7
+Mid ctor 4
+Big ctor 3
+Big dtor 3
+main end
+Mid dtor 4
+Holder dtor
+Big dtor 0
+Mid dtor 3
+Big dtor 2
+Small dtor 1
+Small dtor 4
+Big dtor 6
+Small dtor 5
+live heap blocks at exit: 0

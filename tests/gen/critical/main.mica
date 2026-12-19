@@ -1,0 +1,60 @@
+// critical blocks restore the interrupt state on every way out. The test build counts the nesting depth.
+volatile uint32 shared;
+
+int Early(int n)
+{
+    critical
+    {
+        if (n > 0)
+        {
+            return 10 + crit_now();              // inside the block: depth 1
+        }
+        shared = 1;
+    }
+    return 20 + crit_now();                      // outside: depth 0
+}
+
+int Loop()
+{
+    int total = 0;
+    for (int i = 0; i < 5; i++)
+    {
+        critical
+        {
+            if (i == 1)
+            {
+                continue;
+            }
+            if (i == 3)
+            {
+                break;
+            }
+            total += i + crit_now();
+        }
+        total += 100 * crit_now();               // always depth 0 here: adds nothing
+    }
+    return total;
+}
+
+int Nested()
+{
+    int a = 0;
+    critical
+    {
+        critical
+        {
+            a = crit_now();                      // 2
+        }
+        a = a * 10 + crit_now();                 // 20 + 1
+    }
+    return a * 10 + crit_now();                  // 210 + 0
+}
+
+int main()
+{
+    printf("early(1)=%d early(0)=%d\n", Early(1), Early(0));
+    printf("loop=%d after=%d\n", Loop(), crit_now());
+    printf("nested=%d\n", Nested());
+    printf("shared=%d depth=%d\n", (int)shared, crit_now());
+    return 0;
+}

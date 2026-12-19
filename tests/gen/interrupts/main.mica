@@ -1,0 +1,26 @@
+// An interrupt handler fired from C code (support\support.c plays the hardware).
+volatile uint32 ticks;
+volatile bool pending;
+uint32 snapshot;
+
+void Bump()
+{
+    ticks += 1;
+}
+
+interrupt void Timer_Handler()
+{
+    Bump();
+    pending = true;
+}
+
+int main()
+{
+    printf("start ticks=%d pending=%d\n", (int)ticks, (int)pending);
+    fire_timer();
+    fire_timer();
+    fire_timer();
+    snapshot = ticks;
+    printf("ticks=%d pending=%d snapshot=%d\n", (int)ticks, (int)pending, (int)snapshot);
+    return 0;
+}

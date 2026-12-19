@@ -1,0 +1,74 @@
+unit tests\sema\ok_basic.mica
+  public class Vec
+    public field int x
+    public field int y
+    public ctor Vec()
+      block
+        expr (= x:int 0:int32):int
+        expr (= y:int 0:int32):int
+    public ctor Vec(int a, int b)
+      block
+        expr (= x:int a:int):int
+        expr (= y:int b:int):int
+    public dtor ~Vec()
+      block
+    public method int Dot(Vec* o)
+      block
+        return (+ (* x:int (. o:Vec* x):int):int32 (* y:int (. o:Vec* y):int):int32):int32
+    public method void Scale(int k)
+      block
+        expr (*= x:int k:int):int
+        expr (*= y:int k:int):int
+    public method Vec* Self()
+      block
+        return this:Vec*
+  public class Holder
+    public field Vec inner object()
+    public field Vec* link
+    public method int Sum()
+      block
+        return (+ (. inner:Vec x):int (. inner:Vec y):int):int32
+  public global int global_count = 5:int32
+  public global const int LIMIT = 100:int32
+  public global uint8 table[4:int32] = {1:int32, 2:int32, 3:int32, 4:int32}
+  public function int Classify(int n)
+    block
+      switch n:int
+        section case 0:int32
+          return 10:int32
+        section case 1:int32 case 2:int32
+          expr (= n:int (+ n:int 1:int32):int32):int
+          break
+        section default
+          return (- 1:int32):int32
+      return n:int
+  public function int main(int argc, char* argv[])
+    block
+      var Vec a object()
+      var Vec b object(3:int32, 4:int32)
+      var Vec c object()
+      var Vec* p = (new Vec 1:int32 2:int32):Vec*
+      var uint8 small = 200:int32
+      var uint8 mask = (cast uint8 (& small:uint8 0x0F:int32):int32):uint8
+      var int total = (+ (call (. a:Vec Dot):function (& b:Vec):Vec*):int (call (. p:Vec* Dot):function (& c:Vec):Vec*):int):int32
+      var float f = 2:int32
+      var float g = total:int
+      var int back = (cast int g:float):int
+      var uint32 u = 7:int32
+      expr (= u:uint32 (* u:uint32 2:int32):uint32):uint32
+      var char ch = 'q':uint8
+      var const char* msg = "hello\n":const char*
+      var bool ok = (&& (> total:int 3:int32):bool (! (== back:int 0:int32):bool):bool):bool
+      var int arr[3:int32] = {1:int32, 2:int32, 3:int32}
+      for
+        init
+          var int i = 0:int32
+        cond (< i:int 3:int32):bool
+        step (post++ i:int):int
+        body
+          block
+            expr (+= (index arr:int* i:int):int i:int):int
+      var int n = (sizeof Vec):uint32
+      expr (call printf:function "n = %d\n":const char* total:int):int
+      delete p:Vec*
+      return 0:int32

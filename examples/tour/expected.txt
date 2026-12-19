@@ -1,0 +1,7 @@
+withdraw refused, balance 150
+heap balance 7
+closing account with 7
+sum = 100
+wide 300 back 44
+ratio 0.75 warning
+closing account with 150

@@ -1,0 +1,51 @@
+class Small
+{
+    int id;
+    Small(int n) { id = n; printf("Small ctor %d\n", id); }
+    ~Small() { printf("Small dtor %d\n", id); }
+    int Id() { return id; }
+}
+
+class Mid
+{
+    int v[25];
+    Mid(int n) { v[0] = n; printf("Mid ctor %d\n", n); }
+    ~Mid() { printf("Mid dtor %d\n", v[0]); }
+}
+
+class Big
+{
+    int id;
+    int data[100];
+
+    Big()
+    {
+        id = 0;
+        for (int i = 0; i < 100; i++) { data[i] = 1; }
+        printf("Big ctor default\n");
+    }
+
+    Big(int n)
+    {
+        id = n;
+        for (int i = 0; i < 100; i++) { data[i] = n + i; }
+        printf("Big ctor %d\n", id);
+    }
+
+    ~Big() { printf("Big dtor %d\n", id); }
+
+    int Sum()
+    {
+        int total = 0;
+        for (int i = 0; i < 100; i++) { total += data[i]; }
+        return total;
+    }
+}
+
+class Holder
+{
+    Big inner;
+    int tag;
+    Holder() { tag = 7; printf("Holder ctor\n"); }
+    ~Holder() { printf("Holder dtor\n"); }
+}

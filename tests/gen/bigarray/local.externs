@@ -1,0 +1,2 @@
+// provided by support\support.c: the number of heap blocks that are currently allocated
+extern int test_live();

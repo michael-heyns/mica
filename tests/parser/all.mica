@@ -1,0 +1,98 @@
+// every construct in the v0 grammar
+extern "stdio.h" int printf(const char* fmt, ...);
+extern "stdlib.h" void* malloc(uint32);
+extern int abs(int);
+
+int counter;
+float ratio;
+uint8 table[4] = { 1, 2, 3, 4 };
+Vec origin();
+
+class Vec
+{
+    int x;
+    private int y;
+    bool flag;
+    char name[16];
+
+    Vec()
+    {
+        x = 0;
+        y = 0;
+    }
+
+    Vec(int a, int b)
+    {
+        x = a;
+        y = b;
+    }
+
+    ~Vec()
+    {
+    }
+
+    int Dot(Vec* other)
+    {
+        return x * other.x + y * other.y;
+    }
+
+    void Scale(int k)
+    {
+        x *= k;
+        y <<= 1;
+        this.flag = !flag;
+    }
+}
+
+class Holder
+{
+    Vec inner;
+    Vec* link;
+}
+
+int main(int argc, char* argv[])
+{
+    Vec a();
+    Vec b(3, 4);
+    Vec c;
+    Vec* p = new Vec(1, 2);
+    int n = 0xFF + 0b101 - 1234;
+    float f = 2.5e-3;
+    char ch = 'q';
+    const char* msg = "hello\n";
+    int arr[3] = { 1, 2, 3 };
+
+    if (n > 10 && n < 20 || n == 0)
+        n++;
+    else if (!n)
+        --n;
+    else
+    {
+        n = n ? 1 : 2;
+    }
+
+    while (n != 0)
+    {
+        n -= 1;
+        if (n == 5) break;
+        if (n == 7) continue;
+    }
+
+    do { n += 2; } while (n < 10);
+
+    for (int i = 0; i < 10; i++)
+    {
+        arr[i % 3] = i;
+    }
+    for (;;) { break; }
+
+    n = (int)f;
+    f = (float)n * 2;
+    p = (Vec*)malloc(sizeof(Vec));
+    n = sizeof(int) + sizeof(n) + sizeof(Vec*);
+    n = a.Dot(&b) + (*p).x + p.Dot(&a);
+    printf("n = %d\n", n);
+    ;
+    delete p;
+    return 0;
+}

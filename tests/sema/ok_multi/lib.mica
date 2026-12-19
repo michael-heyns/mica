@@ -1,0 +1,9 @@
+class Counter
+{
+    private int count;
+    Counter() { count = 0; }
+    void Add(int n) { count += n; }
+    int Get() { return count; }
+}
+
+int Twice(int n) { return n * 2; }

@@ -1,0 +1,24 @@
+// Implicit conversions that need an explicit cast in C, and small integer arithmetic.
+float Half(int n)
+{
+    return n;
+}
+
+int main()
+{
+    uint8 a = 10;
+    int count = 3;
+    uint8 sm = 250;
+    sm += a;
+    sm -= 1;
+    uint16 w = 65535;
+    w += 2;
+    int8 s8 = 100;
+    s8 *= 2;
+    float f = count;
+    f += count;
+    f = f / 4;
+    printf("sm=%d w=%d s8=%d\n", sm, w, s8);
+    printf("f2=%d half=%d\n", (int)(f * 2), (int)(Half(count) * 10));
+    return 0;
+}

@@ -1,0 +1,41 @@
+class Big { int data[100]; }                     // 400 bytes: too big for the stack, so a local costs one pointer
+
+class Box
+{
+    int v;
+    Box(int n) { v = n; }
+    ~Box() { }
+    int Get() { return v; }
+}
+
+void Work()
+{
+    Big b;
+    Box x(5);
+    int a[4];
+    slow_call();
+}
+
+volatile uint32 n1;
+
+void Helper() { }
+
+interrupt void H1()
+{
+    uint32 t = n1;
+    n1 = t + 1;
+}
+
+interrupt void H2() { Helper(); }
+
+interrupt void H3()
+{
+    uint8 buf[10];
+    buf[0] = 1;
+}
+
+int main()
+{
+    Work();
+    return 0;
+}

@@ -1,0 +1,22 @@
+class Box
+{
+    int size;
+    int Get() { return size; }
+}
+
+int dup(int a, int a) { return a; }             // ERROR: parameter 'a' is declared twice
+
+int main()
+{
+    int x = 1;
+    int x = 2;                                  // ERROR: 'x' is already declared in this scope
+    y = 5;                                      // ERROR: unknown name 'y'
+    Box b();
+    b.missing = 3;                              // ERROR: has no member 'missing'
+    this.size = 1;                              // ERROR: 'this' can only be used inside a class
+    x;                                          // ERROR: this expression has no effect
+    int bx = Box;                               // ERROR: 'Box' is a class
+    b.Get;                                      // ERROR: is a function; call it with
+    x();                                        // ERROR: not a function
+    return 0;
+}

@@ -1,0 +1,51 @@
+// Classes for the full generator test.
+class Logger
+{
+    int id;
+
+    Logger()
+    {
+        id = 0;
+        printf("ctor default\n");
+    }
+
+    Logger(int n)
+    {
+        id = n;
+        printf("ctor %d\n", id);
+    }
+
+    ~Logger()
+    {
+        printf("dtor %d\n", id);
+    }
+}
+
+class Pair
+{
+    Logger a;
+    Logger b;
+    int sum;
+
+    Pair()
+    {
+        sum = 0;
+        printf("Pair ctor\n");
+    }
+
+    ~Pair()
+    {
+        printf("Pair dtor\n");
+    }
+
+    void Set(int x, int y)
+    {
+        a.id = x;
+        b.id = y;
+        sum = x + y;
+    }
+
+    int Sum() { return sum; }
+    int Reveal() { return Hidden(); }
+    private int Hidden() { return 42; }
+}

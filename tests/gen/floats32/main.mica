@@ -1,0 +1,23 @@
+// The same program is built with float_type = double (this folder) and with the default float (floats32).
+class Vec3
+{
+    float x;
+    float y;
+    float z;
+    Vec3(float a) { x = a; y = a; z = a; }
+    float Sum() { return x + y + z; }
+}
+
+int main()
+{
+    float a = 0.1;
+    float y = a * 3;
+    int n = 2;
+    float f = n;
+    float z = f * 1.75;
+    Vec3 v(1.5);
+    printf("sizeof=%d\n", (int)sizeof(float));
+    printf("y=%.17g\n", y);
+    printf("z=%.17g sum=%.17g\n", z, v.Sum());
+    return 0;
+}

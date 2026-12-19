@@ -1,0 +1,18 @@
+// Everything is public unless marked 'private'.
+private class Hidden { int v; }
+
+class Open
+{
+    int pub;
+    private int priv;
+    int dflt;
+    Open() { priv = 1; pub = 2; }
+    int GetPriv() { return priv; }
+    void DefaultMethod() { }
+    private void Secret() { }
+}
+
+private int hidden_fn() { return 1; }
+int open_fn() { return 2; }
+private int hidden_var = 3;
+int open_var = 4;

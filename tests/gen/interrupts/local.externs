@@ -1,0 +1,2 @@
+// provided by support\support.c: pretends the timer interrupt happened
+extern "sim_api.h" void fire_timer();

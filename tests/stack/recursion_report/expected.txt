@@ -1,0 +1,11 @@
+stack usage estimate, in bytes (Mica cannot see what the C compiler does: treat it as a guide)
+  call overhead 8, interrupt entry 32, extern call 64, interrupt nesting 1
+  main: 32
+      main (8) -> A (12) -> B (12)
+  worst case: 32
+  stack_size: not set (add 'stack_size = N' to mica.cfg to have it checked)
+  frames (overhead + parameters + locals):
+      A                          12 = 8 + 4 + 0
+      B                          12 = 8 + 4 + 0
+      main                        8 = 8 + 0 + 0
+  recursion: A -> B -> A (its depth cannot be bounded; the figures above count it once)

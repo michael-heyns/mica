@@ -1,0 +1,2 @@
+// provided by support\support.c: the current nesting depth of critical sections
+extern "sim_api.h" int crit_now();

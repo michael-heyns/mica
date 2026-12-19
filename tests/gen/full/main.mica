@@ -1,0 +1,69 @@
+// Program for the full generator test.
+private int Square(int n) { return n * n; }
+int Twice(int n) { return n * 2; }
+
+int counter = 100;
+uint8 table[4] = { 10, 20, 30, 40 };
+
+int Early(int n)
+{
+    Logger l(n);
+    if (n > 5)
+    {
+        return 1;
+    }
+    printf("Early end\n");
+    return 0;
+}
+
+int Loop()
+{
+    int total = 0;
+    for (int i = 0; i < 4; i++)
+    {
+        Logger g(i + 100);
+        if (i == 1)
+        {
+            continue;
+        }
+        if (i == 3)
+        {
+            break;
+        }
+        total += table[i];
+    }
+    return total;
+}
+
+const char* Name(int code)
+{
+    switch (code)
+    {
+        case 1:
+            return "one";
+        case 2:
+        case 3:
+            return "few";
+        default:
+            return "many";
+    }
+}
+
+int main(int argc, char* argv[])
+{
+    Pair p;
+    p.Set(3, 4);
+    printf("sum=%d reveal=%d\n", p.Sum(), p.Reveal());
+    Logger* heap = new Logger(7);
+    Early(9);
+    Early(1);
+    printf("loop=%d\n", Loop());
+    delete heap;
+    printf("%s %s %s\n", Name(1), Name(3), Name(9));
+    printf("sq=%d tw=%d cnt=%d\n", Square(5), Twice(6), counter);
+    bool flag = (counter > 50) && !(p.Sum() == 0);
+    float f = 2;
+    f = f * 1.5;
+    printf("flag=%d f=%d\n", (int)flag, (int)f);
+    return 0;
+}

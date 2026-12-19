@@ -1,0 +1,5 @@
+tick 3: LED is on
+tick 6: LED is off
+tick 9: LED is on
+tick 12: LED is off
+after Advance: 112

@@ -1,0 +1,296 @@
+/* ==========================================================================
+   Mica grammar showcase - file 3 of 3: literals, operators, statements, objects.
+   ========================================================================== */
+
+// ---- global_var_decl using var_decl: every form ----------------------------------------
+
+int g_counter = 5;                                    // with an initialiser
+const int G_LIMIT = 10;                               // const
+float g_ratio = 0.5;
+uint8 g_table[4] = { 1, 2, 3, 4 };                    // an array with an initializer list
+int g_empty[3];                                       // an array without one
+int g_pub = 4;                                 // public, like everything not marked 'private'
+private int g_hidden = 3;                             // 'private': only this file
+Vec2 g_origin(0.0, 0.0);                              // a global object with constructor arguments
+Vec2 g_zero();                                        // a global object, constructor without arguments
+Vec2 g_plain;                                         // the same, written 'MyClass name;'
+
+// ---- literals: INT_LITERAL, FLOAT_LITERAL, CHAR_LITERAL, STRING_LITERAL, true, false -----
+
+int Literals()
+{
+    bool b1 = true;
+    bool b2 = false;
+    char c1 = 'A';
+    char c2 = '\n';                                   // escapes: \n \r \t \0 \\ \' \" and \xHH
+    char c3 = '\x41';
+    char c4 = '\0';
+    char c5 = '\\';
+    char c6 = '\'';
+    char c7 = '"';
+    char c8 = '\t';
+    char c9 = '\r';
+    int8 i8 = -100;
+    uint8 u8 = 200;
+    int16 i16 = -30000;
+    uint16 u16 = 60000;
+    int i = 1234;                                     // decimal
+    int32 i32 = 0xFF;                                 // hexadecimal
+    uint32 u32 = 0b1010;                              // binary
+    int64 i64 = 5000000000;
+    uint64 u64 = 0xFFFFFFFFFFFFFFFF;
+    float f1 = 1.5;
+    float f2 = 2e3;                                   // exponent forms
+    float f3 = 3.25E-2;
+    float f4 = 1.0e+2;
+    const char* s = "tab\there \"quoted\" back\\slash \x41 end";
+
+    int chars = c1 + c2 + c3 + c4 + c5 + c6 + c7 + c8 + c9;      // 327
+    int ints = i8 + u8 + i16 + u16 + i + i32;                     // 31589
+    float floats = f1 + f2 + f3 + f4;                             // 2101.5325
+    int truth = (b1 ? 1 : 0) + (b2 ? 10 : 0);                     // 1
+    printf("chars %d ints %d floats %.2f truth %d\n", chars, ints, floats, truth);
+    printf("u32 %u i64 %lld u64 %llu len %d\n", u32, i64, u64, (int)strlen(s));
+    return chars + ints + truth;
+}
+
+// ---- operators: every assign_op, binary and unary operator ------------------------------
+
+int Operators(int a, int b)                           // with a = 12 and b = 5
+{
+    int r = a + b;                                    // 17
+    r += a - b;                                       // 24
+    r -= a * b;                                       // -36
+    r *= 2;                                           // -72
+    r /= 4;                                           // -18
+    r %= 7;                                           // -4
+    r &= 0xFF;                                        // 252
+    r |= 1;                                           // 253
+    r ^= 3;                                           // 254
+    r <<= 2;                                          // 1016
+    r >>= 1;                                          // 508
+    int plus = +a;                                    // unary +
+    int minus = -b;                                   // unary -
+    bool not_equal = !(a == b);                       // unary !
+    int inverted = ~a;                                // unary ~
+    ++r;                                              // prefix ++ and -- as statements
+    --r;
+    r++;                                              // postfix ++ and --
+    r--;
+    bool lt = a < b;
+    bool gt = a > b;
+    bool le = a <= b;
+    bool ge = a >= b;
+    bool eq = a == b;
+    bool ne = a != b;
+    bool both = gt && ge;
+    bool either = lt || le;
+    int bits = (a & b) | (a ^ b) | (a << 1) | (b >> 1);          // 31
+    int pick = a > b ? a : b;                                     // the conditional operator: 12
+    int flags = (lt ? 1 : 0) + (gt ? 2 : 0) + (le ? 4 : 0) + (ge ? 8 : 0) + (eq ? 16 : 0)
+              + (ne ? 32 : 0) + (both ? 64 : 0) + (either ? 128 : 0) + (not_equal ? 256 : 0);   // 362
+    return r + plus + minus + inverted + flags + bits + pick;     // 907
+}
+
+// ---- pointers and arrays: &, *, [], pointer arithmetic, sizeof, null ---------------------
+
+int Pointers()
+{
+    int values[5] = { 1, 2, 3, 4, 5 };
+    int sized[3];                                     // array_suffix with a size, no initialiser
+    int inferred[] = { 7, 8, 9 };                     // array_suffix without a size: taken from the initializer
+    int expr_size[2 * 4];                             // the size is a constant expression
+    int* p = &values[1];                              // address-of and index
+    *p = 20;                                          // dereference
+    int** pp = &p;                                    // a pointer to a pointer
+    **pp += 1;                                        // values[1] is now 21
+    p++;                                              // pointer arithmetic
+    p += 1;                                           // p points at values[3]
+    int diff = p - &values[0];                        // 3
+    void* v = p;                                      // any pointer converts to void*
+    int* back = (int*)v;                              // and back again, with a cast
+    const int* cp = back;                             // T* converts to const T*
+    int first = *cp;                                  // 4
+    int* np = null;
+    bool is_null = np == null;
+    sized[0] = 1;
+    sized[1] = 2;
+    sized[2] = 3;
+    expr_size[7] = 70;
+    return values[1] + diff + first + inferred[2] + expr_size[7] + sized[2] + (is_null ? 1 : 0)
+         + (int)sizeof(values) + (int)sizeof(inferred);      // 143
+}
+
+// ---- statements: if, while, do, for, switch, break, continue, blocks, empty ----------------
+
+int ControlFlow(int n)                                // with n = 7
+{
+    int total = 0;
+    if (n > 8)                                        // if_stmt with 'else if' and 'else'
+    {
+        total += 1;
+    }
+    else if (n > 5)
+    {
+        total += 2;
+    }
+    else
+    {
+        total += 3;
+    }
+
+    int i = 0;
+    while (i < n)                                     // while_stmt
+    {
+        i++;
+        if (i == 3)
+        {
+            continue;
+        }
+        if (i > 5)
+        {
+            break;
+        }
+        total += i;
+    }
+
+    do                                                // do_stmt
+    {
+        total += 10;
+        n--;
+    } while (n > 5);
+
+    for (int k = 0; k < 3; k++)                       // for_stmt with a declaration
+    {
+        total += k;
+    }
+    int j;
+    for (j = 0; j < 2; j++)                           // for_stmt with an expression as initialiser
+    {
+        total += j * 100;
+    }
+    for (;;)                                          // for_stmt with every part empty
+    {
+        total += 1000;
+        break;
+    }
+
+    switch (n % 4)                                    // switch_stmt
+    {
+        case 0:
+            total += 5;
+            break;
+        case 1:                                       // stacked labels share one section
+        case 2:
+            total += 7;
+            break;
+        case 3:
+        {
+            int bonus = 11;                           // a section may declare variables
+            total += bonus;
+            break;
+        }
+        case 4:
+        default:                                      // 'default' can be stacked with a case
+            total += 13;
+            break;
+    }
+
+    ;                                                 // the empty statement
+    {                                                 // a nested block with its own scope
+        int scoped = 20;
+        total += scoped;
+    }
+    return total;                                     // 1164
+}
+
+// ---- objects: the three forms of declaration, new, delete, member access ----------------------
+
+int Objects()
+{
+    Vec2 a;                                           // 'MyClass a;'
+    Vec2 b();                                         // 'MyClass a();'
+    Vec2 c(3.0, 4.0);                                 // 'MyClass a(args);'
+    Vec2* h = new Vec2(1.5, 2.5);                     // new_expr: an object on the heap
+    a.x = 1;
+    a.Scale(4);                                       // a is now (4, 0)
+    h.Scale(2.0);                                     // h is now (3, 5)
+    float d = c.Dot(&c);                              // 25
+    float e = h.Dot(&a);                              // 12
+    float sum_b = b.x + b.y;                          // 0
+    int alive = vec2_alive;                           // the 3 global objects, a, b, c and h: 7
+    int secret = c.Reveal();                          // 3
+    float len = c.Length2();                          // 25
+    delete h;                                         // delete_stmt
+    printf("dot %.1f %.1f len %.1f b %.1f alive %d secret %d\n", d, e, len, sum_b, alive, secret);
+    return (int)(d + e) + secret + alive;             // 47
+}
+
+// ---- casts and sizeof -----------------------------------------------------------------------------
+
+int Casts()
+{
+    int n = 300;
+    uint8 low = (uint8)n;                             // narrowing needs a cast: 44
+    float half = (float)n / 2;                        // 150
+    int back = (int)half;                             // float to integer needs a cast
+    bool nz = (bool)n;                                // so does number to bool
+    int as_int = (int)nz;                             // and bool to number
+    uint32 shifted = (uint32)n << 4;                  // 4800
+    volatile uint32* reg = (volatile uint32*)0x40020014;   // only a constant can become a pointer (a hardware address)
+    bool has_reg = reg != null;
+    printf("low %d half %.1f back %d nz %d shifted %u reg %d\n", (int)low, half, back, as_int, shifted, (int)has_reg);
+    printf("sizeof: %d %d %d %d\n", (int)sizeof(Vec2), (int)sizeof(int16), (int)sizeof(low), (int)sizeof(uint64));
+    return back + (int)low + as_int + (int)shifted;   // 4995
+}
+
+// ---- calls into C ---------------------------------------------------------------------------------
+
+int Externs()
+{
+    char buf[32];
+    int len = snprintf(buf, 32, "%d-%s", 42, "x");
+    int distance = abs(-7);
+    int cmp = strncmp("apple", "apricot", 2);
+    int sum = sum_args(3, 10, 20, 30);
+    uint32 h = slow_hash("abc");
+    printf("%s %d %d %d %d %u\n", buf, len, distance, cmp, sum, h);
+    return len + distance + cmp + sum;                // 71
+}
+
+// ---- main: function_decl with 'char* argv[]' ---------------------------------------------------------
+
+int main(int argc, char* argv[])
+{
+    if (argc > 99 && argv[0] != null)
+    {
+        return 1;
+    }
+    printf("alive at start %d, counter %d, limit %d, ratio %.1f\n", vec2_alive, g_counter, G_LIMIT, g_ratio);
+    printf("table %d empty %d %d pub %d hidden %d origin %.1f\n", g_table[0] + g_table[3], g_empty[0], g_empty[2],
+           g_pub, g_hidden, g_origin.x + g_zero.y + g_plain.x);
+
+    int lit = Literals();
+    int ops = Operators(12, 5);
+    int ptrs = Pointers();
+    int flow = ControlFlow(7);
+    int objs = Objects();
+    int casts = Casts();
+    int ext = Externs();
+    printf("literals %d operators %d pointers %d flow %d\n", lit, ops, ptrs, flow);
+    printf("objects %d casts %d externs %d describe %d %d %d\n", objs, casts, ext, Describe(0), Describe(1), Describe(2));
+    printf("alive after the objects are gone: %d\n", vec2_alive);
+
+    fire_pulse();                                     // the pretend hardware raises three interrupts
+    fire_pulse();
+    fire_pulse();
+    printf("flag %d history %d %d %d\n", (int)pulse_flag, (int)history[1], (int)history[2], (int)history[3]);
+    uint32 pulses = TakePulses();
+    critical
+    {
+        pulse_count += 5;                             // a read-modify-write of a shared variable needs 'critical'
+    }
+    pulse_flag = false;
+    printf("pulses %d left %d hardware %d\n", (int)pulses, (int)pulse_count, ReadHardware());
+    return 0;
+}

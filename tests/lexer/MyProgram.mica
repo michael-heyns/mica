@@ -1,0 +1,30 @@
+class MyClass
+{
+    int var1;
+
+    MyClass()
+    {
+        var1 = 10;
+    }
+
+    ~MyClass()
+    {
+    }
+
+    int GetValue()
+    {
+        return var1;
+    }
+
+    void SetValue(int value)
+    {
+        var1 = value;
+    }
+}
+
+int main(int argc, char* argv[])
+{
+    MyClass myclass();
+    int v = myclass.GetValue();
+    printf("Value v = %d\n", v);
+}

@@ -1,0 +1,48 @@
+class Vec
+{
+    int x;
+    Vec(int a) { x = a; }
+    int Get() { return x; }
+}
+
+class Twice
+{
+    int a;
+    int a;                               // ERROR: 'a' is already declared in class 'Twice'
+    void M() { }
+    void M() { }                         // ERROR: 'M' is already declared in class 'Twice'
+    Twice(int x1) { a = x1; }
+    Twice(int y1) { a = y1; }            // ERROR: already has a constructor with these parameters
+    ~Twice() { }
+    ~Twice() { }                                // ERROR: more than one destructor
+}
+
+class Node
+{
+    Node inner;                          // ERROR: contains itself
+}
+
+class Needs
+{
+    Vec v;                                      // ERROR: no constructor of 'Vec' accepts ()
+}
+
+int takes(Vec v) { return 1; }                  // ERROR: is an object; pass a pointer
+Vec gives()                                     // ERROR: cannot return an object by value
+{
+    return;                                     // ERROR: must return a value
+}
+
+int main()
+{
+    Vec a;                                      // ERROR: no constructor of 'Vec' accepts ()
+    Vec b(1, 2);                                // ERROR: no constructor of 'Vec' accepts (int32, int32)
+    Vec c("x");                                 // ERROR: cannot convert 'const char*' to 'int'
+    Vec* p = new Vec();                         // ERROR: no constructor of 'Vec' accepts ()
+    int bad = p;                                // ERROR: a pointer cannot be used as a number
+    delete bad;                                 // ERROR: 'delete' needs a pointer
+    new Vec(1);                                 // ERROR: result of 'new' is thrown away
+    Vec d(3);
+    d = d;                                      // ERROR: objects cannot be assigned
+    return d.Get(5);                            // ERROR: takes 0 arguments but 1 was given
+}

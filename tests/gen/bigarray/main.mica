@@ -1,0 +1,55 @@
+// Big arrays are allocated from the heap and freed again; const tables stay where they are.
+uint16 samples[200];                       // 400 bytes: over the global limit -> heap
+uint8 mid[100];                            // 100 bytes: fine as a global (static memory)
+const uint8 table[300] = { 7, 8, 9 };      // const: never moved to RAM
+int scale[200] = { 1, 2, 3 };              // heap, with a short initialiser (the rest is zero)
+
+int Sum(int count)
+{
+    int tmp[100];                          // 400 bytes: over the stack limit -> heap
+    uint8 small[16];                       // 16 bytes: stays on the stack
+    int total = 0;
+    for (int i = 0; i < 100; i++)
+    {
+        tmp[i] = i;
+    }
+    for (int i = 0; i < 16; i++)
+    {
+        small[i] = (uint8)i;
+    }
+    if (count > 50)
+    {
+        return tmp[99] + small[15];        // early return must still free tmp
+    }
+    for (int i = 0; i < count; i++)
+    {
+        int row[80] = { 5 };               // heap, allocated every iteration
+        if (i == 1)
+        {
+            continue;
+        }
+        if (i == 3)
+        {
+            break;
+        }
+        total += row[0] + row[79];
+    }
+    return total + tmp[count];
+}
+
+int main()
+{
+    for (int i = 0; i < 200; i++)
+    {
+        samples[i] = (uint16)(i * 3);
+    }
+    mid[99] = 4;
+    printf("sizeof: samples=%d mid=%d table=%d scale=%d\n", (int)sizeof(samples), (int)sizeof(mid),
+           (int)sizeof(table), (int)sizeof(scale));
+    printf("globals: %d %d %d %d\n", samples[199], mid[99], table[2], scale[2] + scale[199]);
+    printf("sum(4)=%d\n", Sum(4));
+    printf("live after sum(4): %d\n", test_live());
+    printf("sum(60)=%d\n", Sum(60));
+    printf("live after sum(60): %d\n", test_live());
+    return 0;
+}

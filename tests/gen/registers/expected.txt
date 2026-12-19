@@ -1,0 +1,6 @@
+odr=4
+idr=165
+timers=0 10 20 30 sizeof=16
+uart=65
+secret=7
+via pointer=99

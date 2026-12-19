@@ -1,0 +1,47 @@
+// Hardware registers. The test build replaces every register with a RAM variable (see support\cl_flags.txt),
+// so the program can run on a PC.
+class Uart
+{
+    volatile uint32 status;
+    volatile uint32 data;
+
+    void Send(uint8 b)
+    {
+        while ((status & 1) == 0)
+        {
+        }
+        data = b;
+    }
+
+    uint32 Last() { return data; }
+}
+
+volatile uint32 GPIOA_ODR at 0x40020014;
+const volatile uint32 GPIOA_IDR at 0x40020010;
+volatile uint32 TIMERS[4] at 0x40000000;
+Uart UART1 at 0x40011000;
+private volatile uint8 SECRET at 0x50000000;
+
+int main()
+{
+    GPIOA_ODR = 0;
+    GPIOA_ODR |= 1 << 5;
+    GPIOA_ODR |= 1 << 2;
+    GPIOA_ODR &= ~(1 << 5);
+    printf("odr=%d\n", (int)GPIOA_ODR);
+    printf("idr=%d\n", (int)GPIOA_IDR);
+    for (int i = 0; i < 4; i++)
+    {
+        TIMERS[i] = (uint32)(i * 10);
+    }
+    printf("timers=%d %d %d %d sizeof=%d\n", (int)TIMERS[0], (int)TIMERS[1], (int)TIMERS[2], (int)TIMERS[3],
+           (int)sizeof(TIMERS));
+    UART1.Send('A');
+    printf("uart=%d\n", (int)UART1.Last());
+    SECRET = 7;
+    printf("secret=%d\n", (int)SECRET);
+    volatile uint32* p = &GPIOA_ODR;
+    *p = 99;
+    printf("via pointer=%d\n", (int)GPIOA_ODR);
+    return 0;
+}

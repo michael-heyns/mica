@@ -1,0 +1,19 @@
+class A { int v; }
+class B { int v; }
+
+int main()
+{
+    A a();
+    A* pa = &a;
+    B* pb = (B*)pa;                             // ERROR: unrelated pointer types
+    int n = (int)pa;                            // ERROR: casts between pointers and numbers
+    A* q = (A*)n;                               // ERROR: casts between pointers and numbers
+    const char* s = "x";
+    char* w = (char*)s;                         // ERROR: must not remove 'const'
+    int k = (int)a;                             // ERROR: objects cannot be cast
+    void* v = (void*)pa;
+    A* back = (A*)v;
+    A* implicit = v;                            // ERROR: needs an explicit cast
+    pa = pb;                                    // ERROR: the pointer types are not compatible
+    return 0;
+}

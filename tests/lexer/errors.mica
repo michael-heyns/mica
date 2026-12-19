@@ -1,0 +1,11 @@
+int a = 0x;
+int b = 0b102;
+int c = 12abc;
+float d = 1e;
+char e = '';
+char f = 'ab';
+char g = '\q';
+string s = "never closed
+int ok = 1;
+@
+/* never closed

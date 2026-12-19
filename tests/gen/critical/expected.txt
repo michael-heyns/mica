@@ -1,0 +1,4 @@
+early(1)=11 early(0)=20
+loop=4 after=0
+nested=210
+shared=1 depth=0

@@ -1,0 +1,13 @@
+volatile uint64 wide;
+
+interrupt void H()
+{
+    wide += 1;
+}
+
+int main()
+{
+    uint64 copy = wide;                          // fine with atomic_size = 8
+    wide = 0;
+    return (int)copy;
+}

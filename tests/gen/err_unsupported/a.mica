@@ -1,0 +1,7 @@
+class Thing { int v; }
+
+int main()
+{
+    for (Thing t; false; ) { }                  // ERROR: cannot be declared in a 'for' initialiser
+    return 0;
+}

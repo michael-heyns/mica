@@ -1,0 +1,22 @@
+stack usage estimate, in bytes (Mica cannot see what the C compiler does: treat it as a guide)
+  call overhead 8, interrupt entry 32, extern call 64, interrupt nesting 2
+  main: 240
+      main (8) -> Work (32) -> slow_call [extern] (200)
+  interrupt H3: 42
+      H3 (42)
+  interrupt H2: 40
+      H2 (32) -> Helper (8)
+  interrupt H1: 36   (not counted: only the deepest handlers are active together)
+      H1 (36)
+  worst case: main 240 + 2 interrupt handlers 82 = 322
+  stack_size: not set (add 'stack_size = N' to mica.cfg to have it checked)
+  frames (overhead + parameters + locals):
+      Box.ctor                   16 = 8 + 8 + 0
+      Box.dtor                   12 = 8 + 4 + 0
+      Box.Get                    12 = 8 + 4 + 0
+      Work                       32 = 8 + 0 + 24
+      Helper                      8 = 8 + 0 + 0
+      H1                         36 = 32 + 0 + 4
+      H2                         32 = 32 + 0 + 0
+      H3                         42 = 32 + 0 + 10
+      main                        8 = 8 + 0 + 0

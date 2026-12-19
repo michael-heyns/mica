@@ -1,0 +1,93 @@
+// A tour of Mica: classes, objects, access, arrays, switch, casts, bool and float.
+
+class Account
+{
+    int balance;
+    private int fee;                      // 'private': only the methods of Account can use it
+
+    Account()
+    {
+        balance = 0;
+        fee = 1;
+    }
+
+    Account(int opening)                  // constructors can be overloaded
+    {
+        balance = opening;
+        fee = 1;
+    }
+
+    ~Account()
+    {
+        printf("closing account with %d\n", balance);
+    }
+
+    void Deposit(int amount)
+    {
+        balance += amount;
+    }
+
+    bool Withdraw(int amount)
+    {
+        if (amount + fee > balance)
+        {
+            return false;
+        }
+        balance -= amount + fee;
+        return true;
+    }
+
+    int Balance() { return balance; }
+}
+
+const char* Describe(int code)
+{
+    switch (code)
+    {
+        case 0:
+            return "ok";
+        case 1:
+        case 2:
+            return "warning";
+        default:
+            return "error";
+    }
+}
+
+int Sum(int* values, int count)
+{
+    int total = 0;
+    for (int i = 0; i < count; i++)
+    {
+        total += values[i];
+    }
+    return total;
+}
+
+int main()
+{
+    Account a(100);                       // an object that lives until the end of main
+    a.Deposit(50);
+    if (!a.Withdraw(500))
+    {
+        printf("withdraw refused, balance %d\n", a.Balance());
+    }
+
+    Account* heap = new Account();        // a heap object: you delete it yourself
+    heap.Deposit(7);                      // '.' works on pointers too
+    printf("heap balance %d\n", heap.Balance());
+    delete heap;
+
+    int values[4] = { 10, 20, 30, 40 };
+    printf("sum = %d\n", Sum(values, 4));
+
+    uint8 small = 200;
+    int wide = small + 100;               // widening is automatic
+    uint8 back = (uint8)wide;             // narrowing needs a cast: 300 becomes 44
+    printf("wide %d back %d\n", wide, (int)back);
+
+    float ratio = 3;
+    ratio = ratio / 4;
+    printf("ratio %.2f %s\n", ratio, Describe(2));
+    return 0;
+}

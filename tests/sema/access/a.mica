@@ -1,0 +1,14 @@
+int main()
+{
+    Hidden h;                                   // ERROR: class 'Hidden' is marked 'private'
+    Open o;
+    o.pub = 1;
+    o.priv = 2;                                 // ERROR: 'priv' is marked 'private', so it can only be used inside class 'Open'
+    o.dflt = 3;
+    o.DefaultMethod();
+    o.Secret();                                 // ERROR: 'Secret' is marked 'private', so it can only be used inside class 'Open'
+    int x = hidden_fn();                        // ERROR: 'hidden_fn' is marked 'private'
+    int y = open_fn() + open_var;
+    int z = hidden_var;                         // ERROR: 'hidden_var' is marked 'private'
+    return o.GetPriv() + x + y + z;
+}

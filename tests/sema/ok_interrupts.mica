@@ -1,0 +1,35 @@
+// Interrupt handlers: everything the handler touches that the main program also reads is volatile.
+volatile uint32 ticks;
+volatile bool pending;
+volatile uint8 buffer[8];
+volatile uint32 head;
+uint32 only_main;                                // only the main program writes it: no volatile needed
+
+void Push(uint8 b)
+{
+    buffer[head & 7] = b;
+    head++;
+}
+
+interrupt void Timer_Handler()
+{
+    ticks++;
+    pending = true;
+    Push((uint8)ticks);
+}
+
+interrupt void Uart_Handler()
+{
+    buffer[0] = 1;
+}
+
+int interrupt = 5;                               // 'interrupt' is still a usable name
+
+int main()
+{
+    while (!pending)
+    {
+    }
+    only_main = ticks;
+    return (int)only_main + interrupt;
+}

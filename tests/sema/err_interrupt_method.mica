@@ -1,0 +1,4 @@
+class C
+{
+    interrupt void H() { }                       // ERROR: an interrupt handler must be a function outside any class
+}

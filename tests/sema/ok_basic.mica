@@ -1,0 +1,69 @@
+// A valid program using most features. Must compile with no errors.
+class Vec
+{
+    int x;
+    int y;
+
+    Vec() { x = 0; y = 0; }
+    Vec(int a, int b) { x = a; y = b; }
+    ~Vec() { }
+
+    int Dot(Vec* o) { return x * o.x + y * o.y; }
+    void Scale(int k) { x *= k; y *= k; }
+    Vec* Self() { return this; }
+}
+
+class Holder
+{
+    Vec inner;
+    Vec* link;
+    int Sum() { return inner.x + inner.y; }
+}
+
+int global_count = 5;
+const int LIMIT = 100;
+uint8 table[4] = { 1, 2, 3, 4 };
+
+int Classify(int n)
+{
+    switch (n)
+    {
+        case 0:
+            return 10;
+        case 1:
+        case 2:
+            n = n + 1;
+            break;
+        default:
+            return -1;
+    }
+    return n;
+}
+
+int main(int argc, char* argv[])
+{
+    Vec a();
+    Vec b(3, 4);
+    Vec c;
+    Vec* p = new Vec(1, 2);
+    uint8 small = 200;
+    uint8 mask = (uint8)(small & 0x0F);
+    int total = a.Dot(&b) + p.Dot(&c);
+    float f = 2;
+    float g = total;
+    int back = (int)g;
+    uint32 u = 7;
+    u = u * 2;
+    char ch = 'q';
+    const char* msg = "hello\n";
+    bool ok = total > 3 && !(back == 0);
+    int arr[3] = { 1, 2, 3 };
+    for (int i = 0; i < 3; i++)
+    {
+        arr[i] += i;
+    }
+    int n = sizeof(Vec);
+    printf("n = %d\n", total);
+    delete p;
+    return 0;
+}

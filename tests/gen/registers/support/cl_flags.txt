@@ -1,0 +1,1 @@
+/FIsim.h /DGPIOA_ODR=sim_odr /DGPIOA_IDR=sim_idr /DTIMERS=sim_timers /DUART1=sim_uart /DSECRET=sim_secret

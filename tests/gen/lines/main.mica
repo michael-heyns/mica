@@ -1,0 +1,23 @@
+// Generated with --line-directives: C compiler messages must point at this file.
+class Counter
+{
+    int n;
+    Counter() { n = 0; }
+    void Add(int k) { n += k; }
+    int Get() { return n; }
+}
+
+int total = 10;
+
+int main()
+{
+    Counter c;
+    int i = 0;
+    while (i < 3)
+    {
+        c.Add(i);
+        i++;
+    }
+    printf("total=%d\n", c.Get() + total);
+    return 0;
+}

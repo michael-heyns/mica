@@ -1,0 +1,2 @@
+// Project-level declaration that overrides the default 'uint32 strlen(...)' from std.externs.
+extern "string.h" int strlen(const char* s);

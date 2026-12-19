@@ -1,0 +1,25 @@
+class Broken
+{
+    int a = 5;
+    Broken(int x) { a = x }
+    int Get() { return a; }
+    void Bad() { int y = ; foo(1,; }
+    Widget w;
+    int arr[];
+}
+
+int main()
+{
+    Broken b = Broken(1);
+    Gizmo g();
+    int x = 3 +;
+    5 = x;
+    if (x { x = 1; }
+    int ok = 7;
+    void v;
+    return ok;
+}
+
+int stray(int a, ...) { return a; }
+}
+int after_stray;

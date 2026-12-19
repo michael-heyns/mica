@@ -1,0 +1,1 @@
+interrupt int x;                                 // ERROR: only a function can be an interrupt handler

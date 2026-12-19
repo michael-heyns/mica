@@ -1,0 +1,2 @@
+start ticks=0 pending=0
+ticks=3 pending=1 snapshot=3

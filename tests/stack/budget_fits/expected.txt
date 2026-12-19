@@ -1,0 +1,13 @@
+stack usage estimate, in bytes (Mica cannot see what the C compiler does: treat it as a guide)
+  call overhead 8, interrupt entry 32, extern call 64, interrupt nesting 1
+  main: 76
+      main (12) -> printf [extern] (64)
+  interrupt Tick: 52
+      Tick (36) -> Leaf (16)
+  worst case: main 76 + 1 interrupt handler 52 = 128
+  stack_size 128: fits (0 bytes to spare)
+  frames (overhead + parameters + locals):
+      Leaf                       16 = 8 + 4 + 4
+      Mid                        36 = 8 + 4 + 24
+      Tick                       36 = 32 + 0 + 4
+      main                       12 = 8 + 0 + 4

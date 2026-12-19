@@ -1,0 +1,2 @@
+// A C function that is not in the default list, declared by the project.
+extern "stdlib.h" int atoi(const char* s);

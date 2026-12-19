@@ -1,0 +1,7 @@
+int main()
+{
+    Counter c;
+    c.Add(Twice(4));
+    printf("%d\n", c.Get());
+    return 0;
+}

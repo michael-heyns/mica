@@ -1,0 +1,110 @@
+/* ==========================================================================
+   Mica grammar showcase - file 1 of 3: classes.
+
+   NOT A REAL PROGRAM. It exists to use every element of GRAMMAR.ebnf at least
+   once, so you can see each one in context. The comments name the grammar rule.
+   ========================================================================== */
+
+// a global variable (global_var_decl using var_decl), counting the live Vec2 objects
+int vec2_alive;
+
+class Vec2                                    // class_decl: [ 'private' ] 'class' IDENT '{' { member } '}'
+{
+    float x;                                  // field_decl
+    float y;                                         // field_decl (everything is public unless marked 'private')
+    int tag[2];                                      // field_decl with an array_suffix
+
+    Vec2()                                           // constructor_decl without parameters
+    {
+        x = 0;
+        y = 0;
+        tag[0] = 0;
+        tag[1] = 0;
+        vec2_alive++;
+    }
+
+    Vec2(float ax, float ay)                  // constructor_decl with params (constructors can be overloaded)
+    {
+        x = ax;
+        y = ay;
+        tag[0] = 1;
+        tag[1] = 2;
+        vec2_alive++;
+    }
+
+    ~Vec2()                                   // destructor_decl
+    {
+        vec2_alive--;
+    }
+
+    float Dot(Vec2* other)                    // method_decl: return_type, a pointer parameter
+    {
+        return x * other.x + y * other.y;            // '.' works on pointers too
+    }
+
+    void Scale(float k)                              // method_decl returning void
+    {
+        x *= k;
+        y *= k;
+    }
+
+    private int Secret()                             // a private method: only the class itself can call it
+    {
+        return tag[0] + tag[1];
+    }
+
+    int Reveal() { return Secret(); }
+    float Length2() { return Dot(this); }            // primary: 'this' is a pointer to the object
+}
+
+private class Shape                                  // a 'private' class: visible only inside this file
+{
+    Vec2 origin;                                     // a field that is an object (built first, needs a no-argument constructor)
+    Vec2* link;                                      // a pointer field
+    const char* name;                                // 'const' in a type
+    uint8 flags;
+
+    Shape(const char* n)
+    {
+        name = n;
+        link = null;                                 // primary: 'null'
+        flags = 0;
+    }
+
+    void Move(float dx, float dy)
+    {
+        origin.x += dx;
+        origin.y += dy;
+    }
+
+    float Weight() { return origin.x * origin.y; }
+    uint8 Flags() { return flags; }
+    void SetFlag(uint8 bit) { flags |= bit; }
+    bool HasLink() { return link != null; }
+    void Attach(Vec2* other) { link = other; }
+    float LinkSum() { return link.x + link.y; }
+}
+
+private int Bump(int v)                              // function_decl with 'private': only this file can call it
+{
+    return v + 1;
+}
+
+int Describe(int mode)                        // function_decl
+{
+    Shape s("demo");                                 // var_decl: an object with constructor arguments
+    Vec2 partner(2.0, 5.0);
+    s.Move(2.0, 3.0);
+    s.SetFlag(4);
+    s.Attach(&partner);
+    float w = s.Weight() + s.LinkSum();              // 6 + 7 = 13
+    if (mode == 1)
+    {
+        return (int)w;
+    }
+    if (mode == 2)
+    {
+        return Bump((int)w);
+    }
+    return (int)w + s.Flags() + (s.HasLink() ? 100 : 0);
+}

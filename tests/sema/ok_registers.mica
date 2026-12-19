@@ -1,0 +1,36 @@
+// Hardware registers: volatile, 'at' placement, a peripheral block as an object, constant addresses.
+class Uart
+{
+    volatile uint32 status;
+    volatile uint32 data;
+
+    void Send(uint8 b)
+    {
+        while ((status & 1) == 0)
+        {
+        }
+        data = b;
+    }
+
+    uint32 Last() { return data; }
+}
+
+volatile uint32 GPIOA_ODR at 0x40020014;
+const volatile uint32 GPIOA_IDR at 0x40020010;
+volatile uint32 TIMERS[4] at 0x40000000;
+Uart UART1 at 0x40011000;
+private volatile uint8 SECRET at 0x50000000;
+
+int main()
+{
+    GPIOA_ODR |= 1 << 5;
+    GPIOA_ODR &= ~(1 << 5);
+    uint32 in = GPIOA_IDR;
+    TIMERS[2] = in;
+    UART1.Send('x');
+    volatile uint32* p = (volatile uint32*)0x40020000;
+    *p = 1;
+    const volatile uint32* ro = &GPIOA_IDR;
+    SECRET = 7;
+    return (int)(*ro + UART1.Last());
+}

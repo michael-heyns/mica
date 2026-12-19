@@ -1,0 +1,4 @@
+// Global objects in a second file (one of them private to it).
+Small g_help(5);
+Big g_hbig(6);
+private Small g_secret(4);

@@ -1,0 +1,17 @@
+// numbers, operators, comments
+/* block
+   comment */
+int a = 1234;
+int b = 0xABC;
+int c = 0b0101;
+float f = 1.5;
+float g = 2e3;
+float h = 3.25E-2;
+bool ok = true;
+char ch = 'x';
+char nl = '\n';
+char hx = '\x41';
+x <<= 2; y >>= 1; z = a << b >> c;
+p = q != r && s || !t;
+va(int n, ...);
+c = a ? b : 0;

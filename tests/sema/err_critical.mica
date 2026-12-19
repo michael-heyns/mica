@@ -1,0 +1,30 @@
+volatile uint32 ticks;
+volatile uint64 wide;
+volatile uint8 counts[4];
+volatile uint32 only_main;                       // no handler touches it
+
+interrupt void H()
+{
+    ticks++;
+    wide += 1;
+    counts[2]++;
+}
+
+int main()
+{
+    ticks++;                                     // ERROR: this read-modify-write must be inside a 'critical' block
+    ticks += 2;                                  // ERROR: this read-modify-write must be inside a 'critical' block
+    ticks = ticks + 1;                           // ERROR: this read-modify-write must be inside a 'critical' block
+    counts[2]++;                                 // ERROR: this read-modify-write must be inside a 'critical' block
+    uint64 copy = wide;                          // ERROR: wider than the 4 bytes
+    wide = 0;                                    // ERROR: wider than the 4 bytes
+    ticks = 5;
+    uint32 t = ticks;
+    only_main++;
+    critical
+    {
+        ticks++;
+        wide = 1;
+    }
+    return (int)(t + (uint32)copy);
+}

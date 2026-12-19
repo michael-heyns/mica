@@ -1,0 +1,41 @@
+Small g_small(1);
+Big g_big(2);
+Mid g_mid(3);
+
+int Work(int n)
+{
+    Small s(n);
+    Big b(n * 10);
+    if (n > 5)
+    {
+        return b.Sum();
+    }
+    for (int i = 0; i < 3; i++)
+    {
+        Big t(i);
+        if (i == 1)
+        {
+            continue;
+        }
+        if (i == 2)
+        {
+            break;
+        }
+        printf("loop %d sum=%d\n", i, t.Sum());
+    }
+    return s.Id();
+}
+
+int main()
+{
+    printf("main start %d %d\n", g_small.Id(), g_big.Sum() > 0);
+    printf("work(2)=%d\n", Work(2));
+    printf("work(7)=%d\n", Work(7));
+    Holder h;
+    printf("holder sum=%d tag=%d\n", h.inner.Sum(), h.tag);
+    Mid m(4);
+    Big* p = new Big(3);
+    delete p;
+    printf("main end\n");
+    return 0;
+}

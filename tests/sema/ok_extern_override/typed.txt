@@ -1,0 +1,5 @@
+unit tests\sema\ok_extern_override\main.mica
+  public function int main()
+    block
+      var int n = (call strlen:function "hello":const char*):int
+      return n:int
