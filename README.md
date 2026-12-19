@@ -1,9 +1,9 @@
 # Mica
 
-Mica (code name) is a small C#-flavoured language for embedded and small PC programs. The `mica` compiler checks
+Mica is a small C#-flavoured language for embedded and small PC programs. The `mica` compiler checks
 your classes and writes plain, readable C.
 
-<img width="715" height="580" alt="mica" src="https://github.com/user-attachments/assets/ef3ed0c7-dc1b-4fa8-9f0e-f6b92a729303" />
+<img width="512" height="385" alt="mica" src="https://github.com/user-attachments/assets/86aabf17-02f0-428b-84a1-e2d510343778" />
 
 ```csharp
 class Counter
