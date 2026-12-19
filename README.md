@@ -18,8 +18,7 @@ int main()
 {
     Counter c;
     c.Add(3);
-    printf("%d\n", c.Get());<img width="715" height="580" alt="mica" src="https://github.com/user-attachments/assets/434094ba-86f3-4715-b82c-b47bc671e299" />
-
+    printf("%d\n", c.Get());
     return 0;
 }
 ```
